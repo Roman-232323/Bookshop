@@ -14,6 +14,7 @@
       <a class="brand me-auto" href="/">Переплёт<span>.</span></a>
       <nav class="d-flex flex-wrap gap-3 align-items-center">
         <a href="/">Каталог</a>
+        <a href="{% url 'cart:detail' %}">Корзина · {{ cart_count }}</a>
       </nav>
     </div>
     <div class="sections">
