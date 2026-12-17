@@ -1,0 +1,12 @@
+<div class="shelf">
+  {% if product.image %}
+    <img src="{{ product.image.url }}" alt="Обложка «{{ product.name }}»">
+  {% else %}
+    <div class="cover tone-{{ product.pk|divisibleby:2|yesno:'even,odd' }} {{ product.category.slug }}">
+      <small>{{ product.publisher }} · {{ product.year }}</small>
+      <strong>{{ product.name }}</strong>
+      <small>{{ product.authors.all|join:", " }}</small>
+    </div>
+  {% endif %}
+  <span class="age">{{ product.get_age_display }}</span>
+</div>

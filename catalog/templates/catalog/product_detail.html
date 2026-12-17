@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} — {{ block.super }}{% endblock %}
+
+{% block content %}
+  <nav class="mb-3">
+    <a href="{% url 'catalog:product_list' %}">Каталог</a> /
+    <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      {% include "catalog/_cover.html" %}
+    </div>
+    <div class="col-md-6">
+      <h1 class="h3">{{ product.name }}</h1>
+      <p class="lead">{{ product.authors.all|join:", " }}</p>
+      <p>{{ product.genre }} · {{ product.publisher }} · {{ product.year }} · {{ product.get_age_display }}</p>
+      <p class="price my-3">{{ product.price|floatformat:"-2g" }} ₽</p>
+      {% if product.in_stock %}
+        <p class="text-success">В наличии: {{ product.stock }} шт.</p>
+        <form class="d-flex gap-2 mb-3" style="max-width: 260px" method="post"
+              action="{% url 'cart:add' product.pk %}">
+          {% csrf_token %}
+          <input class="form-control" type="number" name="quantity" value="1"
+                 min="1" max="{{ product.stock }}">
+          <button class="btn btn-primary text-nowrap" type="submit">В корзину</button>
+        </form>
+      {% else %}
+        <p class="text-danger">Нет в наличии</p>
+      {% endif %}
+      <p>{{ product.description|linebreaksbr }}</p>
+    </div>
+  </div>
+{% endblock %}

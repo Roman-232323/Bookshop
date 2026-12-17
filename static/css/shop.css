@@ -1,0 +1,34 @@
+body { background:#faf8f2; color:#192e30; }
+header { background:#143b3c; color:white; }
+header a, header button { color:inherit; text-decoration:none; }
+header a:hover, header button:hover { color:#edb185; }
+.brand, h1, .card-title { font-family:Georgia,serif; font-weight:bold; }
+.brand { font-size:2rem; letter-spacing:-1px; }
+.brand span { color:#ffad7b; }
+.sections { border-top:1px solid #ffffff38; font-size:.94rem; }
+a { color:#126459; }
+.card { border:1px solid #e6e1d7; border-radius:14px; overflow:hidden; }
+.card-title { font-size:1.16rem; }
+.shelf { position:relative; background:#eeeae0; padding:24px; display:grid; place-items:center; }
+.shelf img, .cover { height:224px; width:155px; object-fit:contain; }
+.cover {
+  display:flex; flex-direction:column; justify-content:space-between;
+  padding:15px 12px 15px 18px; box-shadow:5px 8px 10px #38281938;
+  color:#fff9e9; background:#903c31; border-left:6px double #ffffff45;
+  line-height:1.18; overflow-wrap:anywhere; transition:transform .2s;
+}
+.product-card:hover .cover { transform:translateY(-4px); }
+.cover strong { font: bold 1.17rem/1.1 Georgia,serif; border-top:1px solid #fff9; padding-top:10px; }
+.cover small { font-size:.72rem; }
+.tone-even { background:#245253; }
+.poetry { background:#76516d; }
+.kids { background:#a55420; }
+.fiction { background:#30496c; }
+.fiction.tone-even, .poetry.tone-even { background:#405c43; }
+.age { position:absolute; right:8px; top:8px; font-size:.72rem; border-radius:15px; background:white; padding:3px 7px; }
+.price { font-size:1.22rem; font-weight:650; }
+.btn-primary, .btn-success, .active>.page-link { background:#155652; border-color:#155652; color:white; }
+.btn-primary:hover, .btn-success:hover { background:#0b3734; border-color:#0b3734; }
+.page-link { color:#155652; }
+main { overflow-wrap:anywhere; }
+table input[type=number] { min-width:68px; }
