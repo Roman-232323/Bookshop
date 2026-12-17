@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Продажи · Переплёт{% endblock %}
+{% block content %}
+  <h1>Продажи</h1>
+  <form class="d-flex flex-wrap gap-3 align-items-end mb-4" method="get">
+    {% for field in form %}
+      <div>{{ field.label_tag }} {{ field }} {{ field.errors }}</div>
+    {% endfor %}
+    <button class="btn btn-primary">Показать</button>
+    <a class="btn btn-link" href="{% url 'reports' %}">Последние 30 дней</a>
+  </form>
+  {% if form.errors %}
+    <div class="alert alert-danger">Проверьте даты. {{ form.non_field_errors }}</div>
+  {% else %}
+    <p class="lead">Выручка за период <strong>{{ total|floatformat:"2g" }} ₽</strong></p>
+    <div class="row g-4">
+      <section class="col-lg-4">
+        <h2 class="h5">Выручка по дням</h2>
+        <table class="table"><thead><tr><th>Дата</th><th>Сумма, ₽</th></tr></thead>
+          <tbody>{% for row in daily %}
+            <tr><td>{{ row.day|date:"d.m.Y" }}</td><td>{{ row.revenue|floatformat:"2g" }}</td></tr>
+          {% empty %}<tr><td colspan="2">Продаж нет</td></tr>{% endfor %}</tbody>
+        </table>
+      </section>
+      <section class="col-lg-3">
+        <h2 class="h5">Заказы по статусам</h2>
+        <table class="table"><thead><tr><th>Статус</th><th>Заказов</th></tr></thead>
+          <tbody>{% for label, count in statuses %}
+            <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
+          {% empty %}<tr><td colspan="2">Заказов нет</td></tr>{% endfor %}</tbody>
+        </table>
+      </section>
+      <section class="col-lg-5">
+        <h2 class="h5">Топ-10 книг по выручке</h2>
+        <table class="table"><thead><tr><th>Книга</th><th>Сумма, ₽</th></tr></thead>
+          <tbody>{% for row in top %}
+            <tr><td>{{ row.product__name }}</td><td>{{ row.revenue|floatformat:"2g" }}</td></tr>
+          {% empty %}<tr><td colspan="2">Продаж нет</td></tr>{% endfor %}</tbody>
+        </table>
+      </section>
+    </div>
+    <p class="text-muted">Отменённые заказы учитываются только в таблице статусов.</p>
+  {% endif %}
+{% endblock %}

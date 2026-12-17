@@ -18,6 +18,7 @@
         {% if user.is_authenticated %}
           <a href="{% url 'orders:list' %}">Заказы</a>
           <a href="{% url 'profile' %}">Профиль</a>
+          {% if can_report %}<a href="{% url 'reports' %}">Отчёты</a>{% endif %}
           {% if user.is_staff %}<a href="{% url 'admin:index' %}">Управление</a>{% endif %}
           <form method="post" action="{% url 'logout' %}">{% csrf_token %}
             <button class="border-0 p-0 bg-transparent">Выйти</button>
