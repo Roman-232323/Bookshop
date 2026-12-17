@@ -1,9 +1,9 @@
 from decimal import Decimal
 
 from django.test import TestCase
+from django.urls import reverse
 
 from catalog.factories import make_book
-from django.urls import reverse
 
 from accounts.models import User
 from catalog.models import Category, Book
@@ -16,9 +16,9 @@ ORDER_DATA = {"full_name": "Анна Смирнова", "phone": "+7 913 000-00-
 class CheckoutTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        category = Category.objects.create(name="Мониторы", slug="monitors")
+        category = Category.objects.create(name="Проза", slug="prose")
         cls.product = make_book(
-            category=category, name="Монитор", slug="monitor", price=Decimal("10000"), stock=5
+            category=category, name="Мастер и Маргарита", slug="novel", price=Decimal("10000"), stock=5
         )
         cls.buyer = User.objects.create_user("anna", password="test-pass-123")
         cls.other = User.objects.create_user("boris", password="test-pass-123")
@@ -121,3 +121,15 @@ class CheckoutTests(TestCase):
         self.assertEqual(response.status_code, 404)
         order.refresh_from_db()
         self.assertEqual(order.status, Order.Status.NEW)
+
+
+    def test_guest_cart_survives_login_until_checkout(self):
+        self.add_to_cart(2)
+        self.assertContains(self.client.get("/cart/"), "Оформить заказ")
+        response = self.client.post(reverse("login"), {
+            "username": "anna", "password": "test-pass-123", "next": "/orders/checkout/",
+        }, follow=True)
+        self.assertContains(response, "Подтвердить заказ")
+        self.assertEqual(response.context["total"], Decimal("20000"))
+        self.client.post(reverse("orders:checkout"), ORDER_DATA)
+        self.assertContains(self.client.get(reverse("orders:list")), Order.objects.get().get_absolute_url())

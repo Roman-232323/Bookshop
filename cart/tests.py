@@ -1,7 +1,7 @@
 from django.test import TestCase
+from django.urls import reverse
 
 from catalog.factories import make_book
-from django.urls import reverse
 
 from catalog.models import Category, Book
 

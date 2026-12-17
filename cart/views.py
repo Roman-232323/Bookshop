@@ -13,7 +13,7 @@ def cart_add(request, product_id):
     product = get_object_or_404(Book, pk=product_id, is_active=True)
     form = CartAddForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "Укажите количество от 1 до 99.")
+        messages.error(request, "Укажите количество больше нуля.")
         return redirect(product)
 
     cart = Cart(request)

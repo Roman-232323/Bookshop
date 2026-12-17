@@ -17,6 +17,7 @@ class ManagerTests(TestCase):
         for model in ["accounts_user", "auth_group"]:
             url = reverse(f"admin:{model}_changelist")
             self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertContains(self.client.get(reverse("admin:catalog_book_changelist")), "Книги")
         url = reverse("admin:orders_order_change", args=[self.order.pk])
         self.assertEqual(self.client.get(url).status_code, 200)
 
