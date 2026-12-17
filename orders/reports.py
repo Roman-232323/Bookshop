@@ -1,9 +1,11 @@
+import csv
 from datetime import timedelta
 
 from django import forms
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, F, Sum
 from django.db.models.functions import TruncDate
+from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 
@@ -53,6 +55,25 @@ def sales_report(start, end):
     }
 
 
+def sales_csv(data, start, end):
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="sales-{start}-{end}.csv"'
+    response.write("\ufeff")
+    writer = csv.writer(response, delimiter=";")
+    writer.writerow(["Раздел", "Дата или название", "Выручка, руб.", "Заказов"])
+    writer.writerow(["Всего", f"{start} / {end}", f"{data['total']:.2f}", ""])
+    for row in data["daily"]:
+        writer.writerow(["По дням", row["day"], f"{row['revenue']:.2f}", ""])
+    for label, count in data["statuses"]:
+        writer.writerow(["По статусам", label, "", count])
+    for row in data["top"]:
+        title = row["product__name"]
+        if title.lstrip().startswith(("=", "+", "-", "@")):
+            title = "'" + title
+        writer.writerow(["Топ-10", title, f"{row['revenue']:.2f}", ""])
+    return response
+
+
 def reports(request):
     if not can_report(request.user):
         raise PermissionDenied
@@ -63,5 +84,8 @@ def reports(request):
     form = PeriodForm(period)
     context = {"form": form}
     if form.is_valid():
-        context.update(sales_report(**form.cleaned_data))
+        data = sales_report(**form.cleaned_data)
+        if request.GET.get("format") == "csv":
+            return sales_csv(data, **form.cleaned_data)
+        context.update(data)
     return render(request, "orders/reports.html", context)

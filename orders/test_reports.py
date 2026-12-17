@@ -66,3 +66,17 @@ class ReportTests(TestCase):
         for start in ["не дата", "2026-03-01", ""]:
             response = self.client.get("/reports/", {"start": start, "end": "2026-01-01"})
             self.assertContains(response, "Проверьте даты")
+
+
+    def test_csv_uses_same_period_and_sale_prices(self):
+        self.sale(days=1, price=800)
+        self.sale()
+        self.sale(status="cancelled")
+        today = timezone.localdate().isoformat()
+        response = self.client.get("/reports/", {"start": today, "end": today, "format": "csv"})
+        self.assertIn("text/csv", response["Content-Type"])
+        text = response.content.decode("utf-8-sig")
+        self.assertIn(f"По дням;{today};25.00;", text)
+        self.assertIn("По статусам;Отменён;;1", text)
+        self.assertIn("Топ-10;Мы;25.00;", text)
+        self.assertNotIn("1600", text)

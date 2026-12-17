@@ -7,6 +7,7 @@
       <div>{{ field.label_tag }} {{ field }} {{ field.errors }}</div>
     {% endfor %}
     <button class="btn btn-primary">Показать</button>
+    <button class="btn btn-outline-success" name="format" value="csv">Скачать CSV</button>
     <a class="btn btn-link" href="{% url 'reports' %}">Последние 30 дней</a>
   </form>
   {% if form.errors %}
