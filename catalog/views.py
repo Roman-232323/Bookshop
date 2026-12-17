@@ -1,7 +1,8 @@
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
 
-from .models import Category, Book
+from .models import Author, Category, Book
 
 PRODUCTS_PER_PAGE = 8
 
@@ -21,9 +22,20 @@ def product_list(request, category_slug=None):
         category = get_object_or_404(Category, slug=category_slug)
         products = products.filter(category=category)
 
+    authors = Author.objects.all()
+    years = Book.objects.filter(is_active=True).order_by("-year").values_list("year", flat=True).distinct()
+    author = request.GET.get("author", "")
+    year = request.GET.get("year", "")
+    if author.isdecimal() and len(author) <= 18:
+        products = products.filter(authors__pk=int(author))
+    if year.isdecimal() and len(year) <= 5:
+        products = products.filter(year=int(year))
     query = request.GET.get("q", "").strip()
     if query:
-        products = products.filter(search_index__contains=query.lower())
+        matching_authors = [a.pk for a in authors if query.lower() in a.name.lower()]
+        products = products.filter(
+            Q(search_index__contains=query.lower()) | Q(authors__pk__in=matching_authors)
+        ).distinct()
 
     sort = request.GET.get("sort", "name")
     if sort not in SORT_OPTIONS:
@@ -36,6 +48,8 @@ def product_list(request, category_slug=None):
         "category": category,
         "page": page,
         "query": query,
+        "authors": authors,
+        "years": years,
         "sort": sort,
         "sort_options": SORT_OPTIONS,
     }

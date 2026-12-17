@@ -3,26 +3,41 @@
 {% block title %}{{ category.name|default:"Каталог" }} — {{ block.super }}{% endblock %}
 
 {% block content %}
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0">
-      {{ category.name|default:"Все товары" }}
-      {% if query %}<small class="text-muted">: поиск «{{ query }}»</small>{% endif %}
-    </h1>
-    <form method="get" class="d-flex gap-2">
-      {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
-      <select class="form-select form-select-sm" name="sort">
+  <h1 class="mb-3">{{ category.name|default:"Все книги" }}</h1>
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+      <input class="form-control" name="q" type="search" aria-label="Поиск" placeholder="Название или автор" value="{{ query }}">
+    </div>
+    <div class="col-md">
+      <select class="form-select" name="author" aria-label="Автор">
+        <option value="">Все авторы</option>
+        {% for author in authors %}
+          <option value="{{ author.pk }}" {% if author.pk|stringformat:"s" == request.GET.author %}selected{% endif %}>{{ author }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md">
+      <select class="form-select" name="year" aria-label="Год издания">
+        <option value="">Все годы</option>
+        {% for year in years %}
+          <option value="{{ year }}" {% if year|stringformat:"s" == request.GET.year %}selected{% endif %}>{{ year }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md">
+      <select class="form-select" name="sort" aria-label="Сортировка">
         {% for value, option in sort_options.items %}
           <option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ option.1 }}</option>
         {% endfor %}
       </select>
-      <button class="btn btn-sm btn-outline-secondary" type="submit">Применить</button>
-    </form>
-  </div>
+    </div>
+    <div class="col-md-auto"><button class="btn btn-primary">Найти</button> <a class="btn btn-link" href="/">Сбросить</a></div>
+  </form>
   {% if category.description %}
     <p class="text-muted">{{ category.description }}</p>
   {% endif %}
 
-  <p class="text-muted small">Найдено товаров: {{ page.paginator.count }}</p>
+  <p class="text-muted small">Найдено книг: {{ page.paginator.count }}</p>
 
   <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
     {% for product in page %}
@@ -30,7 +45,7 @@
         {% include "catalog/_product_card.html" %}
       </div>
     {% empty %}
-      <p class="text-muted">Товаров не найдено.</p>
+      <p class="text-muted">Книг не найдено.</p>
     {% endfor %}
   </div>
 
