@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Заказ №{{ order.pk }} — {{ block.super }}{% endblock %}
+
+{% block content %}
+  <a href="{% url 'orders:list' %}">← Мои заказы</a>
+  <h1 class="h3 mt-2">Заказ №{{ order.pk }}</h1>
+  <p>
+    Статус: <strong>{{ order.get_status_display }}</strong><br>
+    Оформлен: {{ order.created_at|date:"d.m.Y H:i" }}<br>
+    Получатель: {{ order.full_name }}, {{ order.phone }}<br>
+    Адрес: {{ order.address }}
+  </p>
+  {% if order.comment %}<p class="text-muted">{{ order.comment|linebreaksbr }}</p>{% endif %}
+
+  <table class="table">
+    <thead><tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Сумма</th></tr></thead>
+    <tbody>
+      {% for item in order.items.all %}
+        <tr>
+          <td>{{ item.product.name }}</td>
+          <td class="text-nowrap">{{ item.price|floatformat:"-2g" }} ₽</td>
+          <td>{{ item.quantity }}</td>
+          <td class="text-nowrap">{{ item.total|floatformat:"-2g" }} ₽</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th colspan="3" class="text-end">Итого:</th><th class="text-nowrap">{{ order.total_price|floatformat:"-2g" }} ₽</th></tr>
+    </tfoot>
+  </table>
+
+  {% if order.can_be_cancelled %}
+    <form method="post" action="{% url 'orders:cancel' order.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-outline-danger" type="submit">Отменить заказ</button>
+    </form>
+  {% endif %}
+{% endblock %}
