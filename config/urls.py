@@ -6,6 +6,7 @@ from django.urls import include, path
 from orders.reports import reports
 
 urlpatterns = [
+    path("api/", include("api.urls")),
     path("reports/", reports, name="reports"),
     path("", include("catalog.urls")),
     path("cart/", include("cart.urls")),
